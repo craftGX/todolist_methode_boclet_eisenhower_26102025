@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TodoList Eisenhower Smart</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: #000;
+        color: #0ff;
+      }
+      header {
+        text-align: center;
+        padding: 10px 0 0 0;
+        background: none;
+      }
+      h1 {
+        color: #00ffcc;
+        font-weight: bold;
+      }
+      #taskForm {
+        width: 100%;
+        max-width: 350px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        background: none;
+        padding: 10px 0;
+        box-sizing: border-box;
+      }
+      input,
+      select,
+      button {
+        margin: 5px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: none;
+        font-size: 1em;
+      }
+      input,
+      select {
+        flex: 1 1 45%;
+        min-width: 120px;
+      }
+      button {
+        background-color: #0ff;
+        color: #222;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 50%;
+        padding: 10px 16px;
+        font-size: 1em;
+        border: none;
+      }
+      #matrix {
+        max-width: 350px;
+        margin: 20px auto 0 auto;
+        display: block;
+      }
+      .quadrant {
+        margin-bottom: 0;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+      .quadrant .list {
+        margin: 0;
+        padding: 0;
+      }
+      .task {
+        padding: 15px 20px;
+        margin: 15px 0;
+        border-radius: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 500;
+        font-size: 1em;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        transition: box-shadow 0.2s;
+        border-left: none;
+      }
+      .urgent_important {
+        background: #f44336;
+      } /* Rouge vif */
+      .important_non_urgent {
+        background: #00fff7;
+        color: #000;
+      } /* Bleu fluo */
+      .urgent_non_important {
+        background: #00ff2a;
+        color: #000;
+      } /* Vert fluo */
+      .non_urgent_non_important {
+        background: #222;
+        color: #fff;
+      } /* Gris foncé */
+      .task .notif {
+        margin-left: 10px;
+        color: #fff700;
+        font-size: 1.5em;
+      }
+      .task button {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.3em;
+        cursor: pointer;
+      }
+
+      /* DESIGN FINAL DU PLANNIFICATEUR */
+      #agenda {
+        background: #111;
+        border: 2px solid #00fff7;
+        margin-top: 32px;
+        padding: 18px 16px 12px 16px;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 255, 247, 0.09);
+        max-width: 350px;
+        margin-left: auto;
+        margin-right: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #agenda h2 {
+        color: #0ff;
+        margin-bottom: 12px;
+        font-size: 1.15em;
+      }
+      #agenda label {
+        color: #00fff7;
+        margin: 8px 0 2px 3px;
+        align-self: flex-start;
+        font-size: 1em;
+      }
+      #agenda select,
+      #agenda input[type="datetime-local"] {
+        width: 100%;
+        max-width: 300px;
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 8px;
+        border: none;
+        font-size: 1em;
+        background: #222;
+        color: #0ff;
+        box-shadow: 0 1px 3px rgba(0, 255, 255, 0.05);
+      }
+      #agenda button {
+        width: 100%;
+        max-width: 300px;
+        padding: 12px;
+        margin-top: 8px;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #0ff 30%, #00fff7 100%);
+        color: #000;
+        font-weight: bold;
+        font-size: 1.08em;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 255, 247, 0.07);
+        transition: transform 0.15s;
+      }
+      #agenda button:active {
+        transform: scale(0.98);
+      }
+      #agendaList {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+      }
+      #agendaList li {
+        background: #223;
+        color: #0ff;
+        margin: 8px 0;
+        padding: 9px 13px;
+        border-radius: 8px;
+        font-size: 1em;
+        box-shadow: 0 1px 5px rgba(0, 255, 247, 0.04);
+      }
+
+      #recap {
+        background: none;
+        margin: 18px auto 0 auto;
+        max-width: 350px;
+        padding: 10px;
+        border-radius: 12px;
+      }
+      #recap h2 {
+        color: #0ff;
+        margin-top: 0;
+        font-size: 1.1em;
+        font-weight: bold;
+      }
+
+      @media (max-width: 600px) {
+        #taskForm,
+        #matrix,
+        #agenda,
+        #recap {
+          max-width: 95vw;
+        }
+        .task {
+          font-size: 1em;
+          padding: 12px 8px;
+        }
+        #agenda select,
+        #agenda input[type="datetime-local"],
+        #agenda button,
+        #agendaList {
+          max-width: 95vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>ToDoList – Eisenhower Smart</h1>
+      <p>Classifie, planifie, priorise visuellement.</p>
+    </header>
+    <section id="taskForm">
+      <input id="taskName" type="text" placeholder="Nouvelle tâche..." />
+      <select id="domaine">
+        <option>Personnelle</option>
+        <option>Travail</option>
+        <option>Pour soi</option>
+        <option>Obligatoire</option>
+      </select>
+      <select id="urgence">
+        <option value="urgent_important">Urgente & Importante</option>
+        <option value="important_non_urgent">Importante & Non Urgente</option>
+        <option value="urgent_non_important">Urgente & Non Importante</option>
+        <option value="non_urgent_non_important">Non Urgente & Non Importante</option>
+      </select>
+      <button onclick="ajouterTache()" style="flex: 0">+</button>
+    </section>
+
+    <section id="matrix">
+      <div class="quadrant" id="urgent_important">
+        <div style="font-size: 0.95em; font-weight: bold; color: #fff; margin: 8px 0">
+          🛑 Urgent & Important
+        </div>
+        <div class="list"></div>
+      </div>
+      <div class="quadrant" id="important_non_urgent">
+        <div style="font-size: 0.95em; font-weight: bold; color: #0ff; margin: 8px 0">
+          📅 Important & Non Urgent
+        </div>
+        <div class="list"></div>
+      </div>
+      <div class="quadrant" id="urgent_non_important">
+        <div style="font-size: 0.95em; font-weight: bold; color: #00ff73; margin: 8px 0">
+          ⚡ Urgent & Non Important
+        </div>
+        <div class="list"></div>
+      </div>
+      <div class="quadrant" id="non_urgent_non_important">
+        <div style="font-size: 0.95em; font-weight: bold; color: #ccc; margin: 8px 0">
+          🛈 Non Urgent & Non Important
+        </div>
+        <div class="list"></div>
+      </div>
+    </section>
+
+    <section id="agenda">
+      <h2>Planifier une tâche</h2>
+      <label for="planTache">Choisir la tâche :</label>
+      <select id="planTache"></select>
+      <label for="horaire">Choisir date et heure :</label>
+      <input type="datetime-local" id="horaire" />
+      <button onclick="planifier()">Planifier</button>
+      <ul id="agendaList"></ul>
+    </section>
+
+    <section id="recap">
+      <h2>Récapitulatif hebdo</h2>
+      <ul id="recapList"></ul>
+    </section>
+
+    <script>
+      // Récupère la liste des tâches depuis le localStorage ou initialise vide au 1er chargement
+      let taches = JSON.parse(localStorage.getItem("taches")) || [];
+      // Récupère l'agenda (associations tâche-date) depuis le localStorage ou initialise vide
+      let agenda = JSON.parse(localStorage.getItem("agenda")) || [];
+
+      // Fonction associant la classe CSS à chaque type d'urgence (simplifiée ici)
+      function getUrgenceClasse(urgence) {
+        return urgence;
+      }
+
+      // Affichage dynamique de toutes les tâches, selon leur catégorie Eisenhower
+      function afficherTaches() {
+        // Vide chaque liste de quadrant pour tout réinitialiser
+        document.querySelectorAll(".list").forEach((div) => (div.innerHTML = ""));
+        // Parcours chaque tâche
+        taches.forEach((t) => {
+          // Trouve le bloc quadrant correspondant à la tâche (en fonction de l'urgence)
+          const quadrDiv = document.querySelector(`#${t.urgence} .list`);
+          // Crée dynamiquement le bloc HTML de la tâche
+          const el = document.createElement("div");
+          el.className = `task ${getUrgenceClasse(t.urgence)}`; // Ajoute la classe couleur
+          el.innerHTML = `<span>${t.nom} <span style="opacity:.7;font-size:.93em;">(${t.domaine})</span></span>
+      <span class="notif" title="Notification">🔔</span>
+      <button onclick="supprimerTache('${t.id}')">✖</button>`; // Affiche nom, domaine, cloche, bouton suppression
+          quadrDiv.appendChild(el);
+        });
+        // Remplit la liste déroulante du planner avec les tâches à jour
+        majPlanner();
+        // Sauvegarde dans le localStorage l'état actuel des tâches
+        localStorage.setItem("taches", JSON.stringify(taches));
+      }
+
+      // Ajoute une nouvelle tâche à la liste
+      function ajouterTache() {
+        // Récupère et nettoie le texte saisi
+        const taskName = document.getElementById("taskName").value.trim();
+        // Vérifie l'entrée (non vide)
+        if (!taskName) return alert("Entrez une tâche !");
+        // Crée un objet tâche avec toutes les infos (un id unique basé sur la date courante)
+        const tache = {
+          id: Date.now().toString(),
+          nom: taskName,
+          domaine: document.getElementById("domaine").value,
+          urgence: document.getElementById("urgence").value,
+        };
+        // Ajoute la tâche à la liste
+        taches.push(tache);
+        // Réaffiche les tâches mises à jour
+        afficherTaches();
+        // Vide le champ texte pour la prochaine entrée
+        document.getElementById("taskName").value = "";
+      }
+
+      // Supprime une tâche selon son id
+      function supprimerTache(id) {
+        // Garde seulement les tâches dont l'id est différent
+        taches = taches.filter((t) => t.id !== id);
+        // Supprime aussi toutes ses échéances du planning
+        agenda = agenda.filter((a) => a.tacheId !== id);
+        // Met à jour affichage et agenda
+        afficherTaches();
+        afficherAgenda();
+      }
+
+      // Met à jour la liste des tâches dans la liste déroulante du planner
+      function majPlanner() {
+        const select = document.getElementById("planTache");
+        select.innerHTML = ""; // Vide la liste
+        taches.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t.id; // La valeur = id unique
+          opt.textContent = t.nom + " (" + t.domaine + ")"; // Affiche le titre et domaine
+          select.appendChild(opt);
+        });
+      }
+
+      // Associe une tâche à une date/heure dans l'agenda
+      function planifier() {
+        const select = document.getElementById("planTache");
+        // Vérifie qu'une tâche est sélectionnée et existe
+        if (select.value === "" || !taches.find((t) => t.id === select.value)) {
+          return alert("Aucune tâche sélectionnée !");
+        }
+        // Vérifie qu'une date/heure est saisie
+        const horaire = document.getElementById("horaire").value;
+        if (!horaire) return alert("Choisissez un horaire !");
+        // Ajoute l'association {tacheId, date} dans l'agenda
+        agenda.push({ tacheId: select.value, date: horaire });
+        // Sauvegarde l'agenda dans le localStorage
+        localStorage.setItem("agenda", JSON.stringify(agenda));
+        // Met à jour l'affichage
+        afficherAgenda();
+      }
+
+      // Affiche la liste de tâches planifiées (triée par date croissante)
+      function afficherAgenda() {
+        const ul = document.getElementById("agendaList");
+        ul.innerHTML = "";
+        agenda
+          .sort((a, b) => new Date(a.date) - new Date(b.date)) // Trie par date/horaire croissant
+          .forEach((e) => {
+            // Cherche la tâche correspondante par son id
+            const tache = taches.find((t) => t.id == e.tacheId);
+            if (!tache) return;
+            // Affiche nom de la tâche, domaine, et date/heure formatée
+            const li = document.createElement("li");
+            li.innerHTML = `<b>${tache.nom}</b> (${tache.domaine})<br>
+                      <span style="color:#0ff">${new Date(e.date).toLocaleString()}</span>`;
+            ul.appendChild(li);
+          });
+      }
+
+      // Génère le récapitulatif hebdomadaire (toutes les tâches créées dans les 7 derniers jours)
+      function recapHebdo() {
+        const recap = document.getElementById("recapList");
+        recap.innerHTML = "";
+        // Filtre les tâches créées depuis moins de 7 jours
+        const semaine = taches.filter((t) => {
+          const date = new Date(parseInt(t.id));
+          return Date.now() - date < 7 * 24 * 60 * 60 * 1000;
+        });
+        // Insère chaque tâche dans la liste récap
+        semaine.forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = `${t.nom} (${t.domaine})`;
+          recap.appendChild(li);
+        });
+      }
+
+      // --- Au chargement de la page : on affiche tout ce qui existe déjà (localStorage)
+      afficherTaches(); // Remplit la todo-list
+      afficherAgenda(); // Remplit l'agenda planifié
+      recapHebdo(); // Fait apparaître le récapitulatif hebdo
+    </script>
+  </body>
+</html>
